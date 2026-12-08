@@ -162,9 +162,7 @@
 
 
 <script>
-  const BOT_TOKEN = "9166300840:AAHUrd_hOnJL6dQyw7Gf_rKCLFPy7JjRvcg";
-  const CHAT_ID   = "5272894983";
-  const SHIFT_PIN = "3711";
+  const SCRIPT_URL = "https://google.com";
 
   const now = new Date();
   const dow = now.getDay();
@@ -207,7 +205,7 @@
     const com = comEl.value.trim();
 
     if (!name) { alert('Введите имя администратора!'); return; }
-    if (pin !== SHIFT_PIN) { alert('❌ Неверный пин-код смены!'); return; }
+    if (!pin) { alert('Введите пин-код смены!'); return; }
 
     let missed = false;
     const title = (type === 'open') ? '🟢 <b>ОТЧЕТ ОБ ОТКРЫТИИ</b>' : '🔴 <b>ОТЧЕТ О ЗАКРЫТИИ</b>';
@@ -252,13 +250,12 @@
     btn.textContent = 'Отправка...';
 
     try {
-      const res = await fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
+      const res = await fetch(SCRIPT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          chat_id: CHAT_ID,
-          text: lines.join('\n'),
-          parse_mode: 'HTML'
+          pin: pin,
+          text: lines.join('\n')
         })
       });
       const data = await res.json();
@@ -266,7 +263,7 @@
         alert('✅ Отчет отправлен в Telegram!');
         comEl.value = '';
       } else {
-        alert('❌ Ошибка Telegram: ' + data.description);
+        alert('❌ Ошибка: ' + (data.description || 'Неверный пин-код или ошибка отправки'));
       }
     } catch (e) {
       alert('❌ Ошибка сети.');
