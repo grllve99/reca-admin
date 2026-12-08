@@ -249,28 +249,24 @@
     const oldTxt = btn.textContent;
     btn.textContent = 'Отправка...';
 
-    try {
-      const res = await fetch(SCRIPT_URL, {
+        try {
+      await fetch(SCRIPT_URL, {
         method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           pin: pin,
           text: lines.join('\n')
         })
       });
-      const data = await res.json();
-      if (data.ok) {
-        alert('✅ Отчет отправлен в Telegram!');
-        comEl.value = '';
-      } else {
-        alert('❌ Ошибка: ' + (data.description || 'Неверный пин-код или ошибка отправки'));
-      }
+      alert('✅ Запрос отправлен! Если пин-код верный, отчет уже в Telegram.');
+      comEl.value = '';
     } catch (e) {
       alert('❌ Ошибка сети.');
     } finally {
       btn.disabled = false;
       btn.textContent = oldTxt;
-    }
+
   }
 </script>
 </body>
