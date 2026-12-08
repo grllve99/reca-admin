@@ -249,7 +249,7 @@
     const oldTxt = btn.textContent;
     btn.textContent = 'Отправка...';
 
-        try {
+    try {
       await fetch(SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
@@ -262,11 +262,11 @@
       alert('✅ Запрос отправлен! Если пин-код верный, отчет уже в Telegram.');
       comEl.value = '';
     } catch (e) {
-      alert('❌ Ошибка сети.');
+      alert('❌ Ошибка: ' + e.message);
     } finally {
       btn.disabled = false;
       btn.textContent = oldTxt;
-
+    }
   }
 </script>
 </body>
