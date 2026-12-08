@@ -49,13 +49,11 @@
     <button type="button" class="tab-btn" onclick="openTab('close', this)">🔴 Закрытие</button>
     <button type="button" class="tab-btn" onclick="openTab('memo', this)">📖 Памятка</button>
   </div>
-
   <div id="meta-block" class="card meta">
     <div class="full"><label class="lbl">Имя администратора *</label><input type="text" id="admin-name" placeholder="Например: Аня"></div>
     <div><label class="lbl">Дата смены</label><input type="text" id="shift-date" readonly></div>
     <div><label class="lbl">Пин-код смены *</label><input type="password" id="shift-pin" inputmode="numeric" placeholder="••••"></div>
   </div>
-
   <div id="tab-open" class="tab-pane">
     <div class="card sec" data-title="1. Вход, Холл и Стойка">
       <div class="sec-head"><span>1. Вход, Холл и Стойка</span><span class="cnt">0/4</span></div>
@@ -119,13 +117,27 @@
       <button type="button" class="btn" onclick="sendReport('close', this)">Отправить отчет о закрытии</button>
     </div>
   </div>
-
   <div id="tab-memo" class="tab-pane hidden">
     <div class="card memo">
       <h2>📖 ПАМЯТКА: «5 МИНУТ ПОСЛЕ КАЖДОЙ РЕПЕТИЦИИ»</h2>
       <h3>1. ПРИЕМКА ЗАЛА (сразу после выхода группы / после занятия)</h3>
       <ul>
         <li><b>Ударная установка:</b> проверить целостность пластиков и тарелок, наличие зажимов на стойках.</li>
+        <li><b>Порядок и провода:</b> вернуть микрофоны на стойки, аккуратно сложить провода из-под ног, расставить стулья по местам.</li>
+        <li><b>Мусор:</b> выбросить.</li>
+        <li><b>Забытые вещи:</b> осмотреть помещение, отнести в потеряшки.</li>
+        <li><b>Воздух:</b> проветрить зал / включить вентиляцию перед приходом следующей группы.</li>
+      </ul>
+      <h3>2. КОНТРОЛЬ ОБЩИХ ЗОН (проверять в течение дня)</h3>
+      <ul>
+        <li><b>Входная группа и гардероб:</b> равномерно распределять верхнюю одежду по вешалкам, ровно расставлять уличную обувь, убирать лишние тапки, протирать лестницу и пылесосить коврик при загрязнении.</li>
+        <li><b>Чилл-зона и кухня:</b> мыть посуду, протереть столы, кофемашину.</li>
+        <li><b>Санузел:</b> зеркала, бумага, мыло.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 <script>
   const BOT_TOKEN = "9166300840:AAHUrd_hOnJL6dQyw7Gf_rKCLFPy7JjRvcg";
   const CHAT_ID   = "5272894983";
@@ -217,7 +229,7 @@
     btn.textContent = 'Отправка...';
 
     try {
-      const res = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+      const res = await fetch('https://telegram.org' + BOT_TOKEN + '/sendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
