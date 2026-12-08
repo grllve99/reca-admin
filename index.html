@@ -35,9 +35,9 @@
   .btn:hover{background:#1d4ed8}
   .btn:disabled{background:#94a3b8}
   .memo h2{font-size:18px;margin-bottom:12px}
-  .memo h3{font-size:15px;margin:14px 0 8px;color:#2563eb}
+  .memo h3{font-size:15px;margin:16px 0 8px;color:#2563eb}
   .memo ul{padding-left:20px;font-size:14px}
-  .memo li{margin-bottom:6px}
+  .memo li{margin-bottom:8px}
   .hidden{display:none}
 </style>
 </head>
@@ -49,11 +49,13 @@
     <button type="button" class="tab-btn" onclick="openTab('close', this)">🔴 Закрытие</button>
     <button type="button" class="tab-btn" onclick="openTab('memo', this)">📖 Памятка</button>
   </div>
+
   <div id="meta-block" class="card meta">
     <div class="full"><label class="lbl">Имя администратора *</label><input type="text" id="admin-name" placeholder="Например: Аня"></div>
     <div><label class="lbl">Дата смены</label><input type="text" id="shift-date" readonly></div>
     <div><label class="lbl">Пин-код смены *</label><input type="password" id="shift-pin" inputmode="numeric" placeholder="••••"></div>
   </div>
+
   <div id="tab-open" class="tab-pane">
     <div class="card sec" data-title="1. Вход, Холл и Стойка">
       <div class="sec-head"><span>1. Вход, Холл и Стойка</span><span class="cnt">0/4</span></div>
@@ -84,6 +86,7 @@
       <button type="button" class="btn" onclick="sendReport('open', this)">Отправить отчет об открытии</button>
     </div>
   </div>
+
   <div id="tab-close" class="tab-pane hidden">
     <div class="card sec" data-title="1. Залы (Зал 1 → 2 → 3 → 4)">
       <div class="sec-head"><span>1. Залы (Зал 1 → 2 → 3 → 4)</span><span class="cnt">0/3</span></div>
@@ -116,15 +119,16 @@
       <button type="button" class="btn" onclick="sendReport('close', this)">Отправить отчет о закрытии</button>
     </div>
   </div>
+
   <div id="tab-memo" class="tab-pane hidden">
     <div class="card memo">
       <h2>📖 ПАМЯТКА: «5 МИНУТ ПОСЛЕ КАЖДОЙ РЕПЕТИЦИИ»</h2>
       <h3>1. ПРИЕМКА ЗАЛА (сразу после выхода группы / после занятия)</h3>
       <ul>
         <li><b>Ударная установка:</b> проверить целостность пластиков и тарелок, наличие зажимов на стойках.</li>
-        <script>
+<script>
   const BOT_TOKEN = "9166300840:AAHUrd_hOnJL6dQyw7Gf_rKCLFPy7JjRvcg";
-  const CHAT_ID   = "1300180592";
+  const CHAT_ID   = "5272894983";
   const SHIFT_PIN = "3711";
 
   const now = new Date();
@@ -239,4 +243,3 @@
 </script>
 </body>
 </html>
-
