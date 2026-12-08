@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Чек-лист администратора</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --open-color: #059669;
+      --open-bg: #ecfdf5;
+      --close-color: #dc2626;
+      --close-bg: #fef2f2;
+      --memo-color: #2563eb;
+      --memo-bg: #eff6ff;
+      --primary: #111827;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px 12px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      font-weight: 700;
+    }
+    header p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Вкладки */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active[data-tab="open"] { background: var(--card); color: var(--open-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab-btn.active[data-tab="close"] { background: var(--card); color: var(--close-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab-btn.active[data-tab="memo"] { background: var(--card); color: var(--memo-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Карточки */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: #f3f4f6;
+      color: var(--muted);
+    }
+    .badge.done { background: #d1fae5; color: #065f46; }
+
+    /* Поля ввода */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+
+    /* Чекбоксы */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .check-item:active { background: #f9fafb; }
+    .check-item + .check-item { border-top: 1px solid #f3f4f6; }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      accent-color: #059669;
+      cursor: pointer;
+    }
+    #tab-close .check-item input[type="checkbox"] { accent-color: #dc2626; }
+    .check-text {
+      font-size: 14px;
+      color: #1f2937;
+    }
+    .check-item input:checked + .check-text {
+      color: #6b7280;
+      text-decoration: line-through;
+    }
+
+    /* Кнопка отправки */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: opacity 0.15s;
+    }
+    .submit-btn.open-btn { background: var(--open-color); }
+    .submit-btn.close-btn { background: var(--close-color); }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Памятка */
+    .memo-header {
+      background: var(--memo-bg);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .memo-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .memo-list li {
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #1f2937;
+    }
+    .memo-list li:last-child { margin-bottom: 0; }
+    .memo-list strong { color: #111827; }
+
+    /* Уведомление */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 100;
+      display: none;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast.error { background: #b91c1c; }
+    .toast.success { background: #047857; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Чек-лист администратора</h1>
+    <p id="today-date"></p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="open" onclick="switchTab('open')">🟢 Открытие</button>
+    <button class="tab-btn" data-tab="close" onclick="switchTab('close')">🔴 Закрытие</button>
+    <button class="tab-btn" data-tab="memo" onclick="switchTab('memo')">📖 Памятка</button>
+  </div>
+
+  <!-- Общий блок идентификации для чек-листов -->
+  <div class="card" id="auth-card">
+    <div class="meta-grid">
+      <div class="field">
+        <label for="admin-name">Имя администратора *</label>
+        <input type="text" id="admin-name" placeholder="Например: Анна">
+      </div>
+      <div class="field">
+        <label for="pin-code">Код смены (PIN) *</label>
+        <input type="password" id="pin-code" inputmode="numeric" placeholder="••••">
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 1: ОТКРЫТИЕ СМЕНЫ -->
+  <div id="tab-open" class="tab-content active">
+    <div class="card zone-card" data-zone="Вход, Холл и Стойка">
+      <div class="card-title">
+        <span>1. Вход, Холл и Стойка</span>
+        <span class="badge">0/4</span>
+      </div>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Щиток:</strong> включить все автоматы.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Вентиляция:</strong> включение и настройка.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Свет и техника:</strong> включить основной свет, подсветку стойки, ТВ/проектор, мультимедию, удлинитель для зарядок.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Гаджеты:</strong> проверить заряд планшетов (поставить на зарядку).</span></label>
+    </div>
+
+    <div class="card zone-card" data-zone="Чилл-зона и Санузел">
+      <div class="card-title">
+        <span>2. Чилл-зона и Санузел</span>
+        <span class="badge">0/2</span>
+      </div>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Кухня:</strong> проверить десерты, кофемашину, чистоту поверхностей, посуду и урну.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Санузел:</strong> проверить туалетную бумагу, мыло, зеркала и мусорное ведро.</span></label>
+    </div>
+
+    <div class="card zone-card" data-zone="Залы (1 → 4)">
+      <div class="card-title">
+        <span>3. Залы (Зал 1 → 2 → 3 → 4)</span>
+        <span class="badge">0/2</span>
+      </div>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Звук:</strong> осмотреть ударку, включить колонки/пульты и проверить, что звук идет.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Порядок:</strong> проверить комплектность (ударка, микрофоны, стойки, провода, стулья) и чистоту (пол, ударка, поверхности).</span></label>
+    </div>
+
+    <div class="card regular-card">
+      <div class="card-title">
+        <span>📅 Регулярные задачи (если сегодня день)</span>
+      </div>
+      <label class="check-item"><input type="checkbox" value="Пн/Пт: обслуживание кофемашины"><span class="check-text"><strong>Понедельник и пятница:</strong> плановое обслуживание кофемашины.</span></label>
+      <label class="check-item"><input type="checkbox" value="Чт: стирка тапок/полотенец, уборка холодильника"><span class="check-text"><strong>Четверг:</strong> стирка тапок и полотенец, уборка холодильника.</span></label>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="open-comment">💬 Комментарий / Замечания (необязательно)</label>
+        <textarea id="open-comment" placeholder="Например: закончилась туалетная бумага, нужно заказать..."></textarea>
+      </div>
+    </div>
+
+    <button class="submit-btn open-btn" onclick="sendReport('open')">Отправить отчет об открытии</button>
+  </div>
+
+  <!-- ВКЛАДКА 2: ЗАКРЫТИЕ СМЕНЫ -->
+  <div id="tab-close" class="tab-content">
+    <div class="card zone-card" data-zone="Залы (1 → 4)">
+      <div class="card-title">
+        <span>1. Залы (Зал 1 → 2 → 3 → 4)</span>
+        <span class="badge">0/3</span>
+      </div>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Потеряшки:</strong> осмотреть помещение, стойки и углы — убрать забытые вещи.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Порядок:</strong> расставить стулья и стойки, аккуратно сложить провода, проверить ударку (пластики, зажимы на стойках), убрать мусор.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Отключение:</strong> отключить кондиционер, вентилятор и свет. В 96 зале отключить всё, кроме wi-fi роутера.</span></label>
+    </div>
+
+    <div class="card zone-card" data-zone="Чилл-зона и Санузел">
+      <div class="card-title">
+        <span>2. Чилл-зона и Санузел</span>
+        <span class="badge">0/5</span>
+      </div>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Кухня:</strong> помыть посуду, протереть столы, отключить вентиляцию.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Санузел:</strong> проверить чистоту.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Мусор:</strong> собрать и вынести мусор из всех урн (чилл-зона, санузел, ресепшен).</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Вход:</strong> проверить чистоту, ровно расставить тапки, помыть входную зону.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Робот-пылесос:</strong> проверить воду и готовность к работе.</span></label>
+    </div>
+
+    <div class="card zone-card" data-zone="Стойка и Щиток">
+      <div class="card-title">
+        <span>3. Стойка и Щиток (Финальный выход)</span>
+        <span class="badge">0/2</span>
+      </div>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Свет и техника:</strong> выключить ТВ, мультимедию, удлинитель зарядок, светильники, подсветку стойки и свет.</span></label>
+      <label class="check-item"><input type="checkbox"><span class="check-text"><strong>Щиток:</strong> отключить выделенные цветом автоматы.</span></label>
+    </div>
+
+    <div class="card regular-card">
+      <div class="card-title">
+        <span>📅 Регулярные задачи (если сегодня день)</span>
+      </div>
+      <label class="check-item"><input type="checkbox" value="Пн/Пт: обслуживание кофемашины"><span class="check-text"><strong>Понедельник и пятница:</strong> плановое обслуживание кофемашины.</span></label>
+      <label class="check-item"><input type="checkbox" value="Чт: стирка тапок/полотенец, уборка холодильника"><span class="check-text"><strong>Четверг:</strong> стирка тапок и полотенец, уборка холодильника.</span></label>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="close-comment">💬 Комментарий по итогам смены (необязательно)</label>
+        <textarea id="close-comment" placeholder="Укажите, если остались забытые вещи, поломки или закончились расходники..."></textarea>
+      </div>
+    </div>
+
+    <button class="submit-btn close-btn" onclick="sendReport('close')">Отправить отчет о закрытии</button>
+  </div>
+
+  <!-- ВКЛАДКА 3: ПАМЯТКА -->
+  <div id="tab-memo" class="tab-content">
+    <div class="memo-header">
+      📋 ПАМЯТКА: «5 МИНУТ ПОСЛЕ КАЖДОЙ РЕПЕТИЦИИ»<br>
+      <span style="font-weight:400; font-size:12px;">Справочная инструкция (отправлять в отчет не нужно)</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. ПРИЕМКА ЗАЛА (сразу после выхода группы / занятия)</div>
+      <ul class="memo-list">
+        <li><strong>Ударная установка:</strong> проверить целостность пластиков и тарелок, наличие зажимов на стойках.</li>
+        <li><strong>Порядок и провода:</strong> вернуть микрофоны на стойки, аккуратно сложить провода из-под ног, расставить стулья по местам.</li>
+        <li><strong>Мусор:</strong> выбросить.</li>
+        <li><strong>Забытые вещи:</strong> осмотреть помещение, отнести в потеряшки.</li>
+        <li><strong>Воздух:</strong> проветрить зал / включить вентиляцию перед приходом следующей группы.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. КОНТРОЛЬ ОБЩИХ ЗОН (проверять в течение дня)</div>
+      <ul class="memo-list">
+        <li><strong>Входная группа и гардероб:</strong> равномерно распределять верхнюю одежду по вешалкам, ровно расставлять уличную обувь, убирать лишние тапки, протирать лестницу и пылесосить коврик при загрязнении.</li>
+        <li><strong>Чилл-зона и кухня:</strong> мыть посуду, протереть столы, кофемашину.</li>
+        <li><strong>Санузел:</strong> зеркала, бумага, мыло.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  // ================= НАСТРОЙКИ =================
+  const TELEGRAM_BOT_TOKEN = "9166300840:AAHeNGP5AQgVX5etGNqQGQ4LVYwoevgrkqA";
+  const TELEGRAM_CHAT_ID   = "1300180592";
+  const ACCESS_PIN         = "3711";
+  // =============================================
+
+  // Отображение текущей даты
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('today-date').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+  // Восстановление имени и пин-кода из памяти браузера
+  const nameInput = document.getElementById('admin-name');
+  const pinInput = document.getElementById('pin-code');
+  if (localStorage.getItem('admin_name')) nameInput.value = localStorage.getItem('admin_name');
+  if (localStorage.getItem('admin_pin')) pinInput.value = localStorage.getItem('admin_pin');
+
+  // Переключение вкладок
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    document.getElementById('auth-card').style.display = (tab === 'memo') ? 'none' : 'block';
+  }
+
+  // Подсчет галочек в каждой зоне
+  document.querySelectorAll('.zone-card').forEach(card => {
+    const checkboxes = card.querySelectorAll('input[type="checkbox"]');
+    const badge = card.querySelector('.badge');
+    const updateBadge = () => {
+      const checked = Array.from(checkboxes).filter(c => c.checked).length;
+      badge.textContent = `${checked}/${checkboxes.length}`;
+      badge.classList.toggle('done', checked === checkboxes.length);
+    };
+    checkboxes.forEach(cb => cb.addEventListener('change', updateBadge));
+  });
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 4000);
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  async function sendReport(type) {
+    const name = nameInput.value.trim();
+    const pin = pinInput.value.trim();
+
+    if (!name) {
+      showToast('Введите имя администратора', 'error');
+      nameInput.focus();
+      return;
+    }
+    if (pin !== ACCESS_PIN) {
+      showToast('Неверный код смены (PIN)', 'error');
+      pinInput.focus();
+      return;
+    }
+
+    // Сохраняем имя и код на устройстве
+    localStorage.setItem('admin_name', name);
+    localStorage.setItem('admin_pin', pin);
+
+    const container = document.getElementById(`tab-${type}`);
+    const zoneCards = container.querySelectorAll('.zone-card');
+    let zoneLines = [];
+    let hasUnchecked = false;
+
+    zoneCards.forEach(card => {
+      const zoneName = card.getAttribute('data-zone');
+      const checkboxes = Array.from(card.querySelectorAll('input[type="checkbox"]'));
+      const checkedCount = checkboxes.filter(c => c.checked).length;
+
+      if (checkedCount === checkboxes.length) {
+        zoneLines.push(`• ${zoneName} — ✅`);
+      } else {
+        hasUnchecked = true;
+        const missed = checkboxes
+          .filter(c => !c.checked)
+          .map(c => c.nextElementSibling.querySelector('strong').textContent.replace(':', ''))
+          .join(', ');
+        zoneLines.push(`• ${zoneName} — ⚠️ (${checkedCount}/${checkboxes.length}, не отмечено: ${missed})`);
+      }
+    });
+
+    if (hasUnchecked) {
+      const confirmSend = confirm('Не все пункты отмечены галочками. Всё равно отправить отчет?');
+      if (!confirmSend) return;
+    }
+
+    // Регулярные задачи
+    const regChecked = Array.from(container.querySelectorAll('.regular-card input[type="checkbox"]:checked'))
+      .map(c => c.value);
+    if (regChecked.length > 0) {
+      zoneLines.push(`📅 <b>Регулярное:</b> ✅ (${regChecked.join('; ')})`);
+    }
+
+    const comment = document.getElementById(`${type}-comment`).value.trim();
+    const title = type === 'open' ? '🟢 ОТКРЫТИЕ СМЕНЫ' : '🔴 ЗАКРЫТИЕ СМЕНЫ';
+    const shortDate = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+    let message = `<b>${title} (${shortDate} в ${timeStr})</b>
+`;
+    message += `👤 Администратор: <b>${escapeHtml(name)}</b>
+
+`;
+    message += zoneLines.join('
+');
+
+    if (comment) {
+      message += `
+
+💬 <b>Комментарий админа:</b>
+<i>${escapeHtml(comment)}</i>`;
+    }
+
+    const btn = container.querySelector('.submit-btn');
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = 'Отправка...';
+
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: TELEGRAM_CHAT_ID,
+          text: message,
+          parse_mode: 'HTML'
+        })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        showToast('✅ Отчет успешно отправлен в Telegram!', 'success');
+        // Сбрасываем галочки и комментарий после отправки
+        container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+          cb.dispatchEvent(new Event('change'));
+        });
+        document.getElementById(`${type}-comment`).value = '';
+      } else {
+        showToast('Ошибка Telegram: ' + (data.description || 'проверьте токен и Chat ID'), 'error');
+      }
+    } catch (err) {
+      showToast('Ошибка сети. Проверьте интернет.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  }
+</script>
+</body>
+</html>
