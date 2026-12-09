@@ -162,7 +162,8 @@
 
 
 <script>
-  const SCRIPT_URL = "https://google.com";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxGRANRNngBiYojb8IfHi8WHJRXDslyedE0CtXRmieWPaKHtJwKLiPkGFmc2wGRYIZ/exec";
+  const SHIFT_PIN  = "1176";
 
   const now = new Date();
   const dow = now.getDay();
@@ -205,7 +206,7 @@
     const com = comEl.value.trim();
 
     if (!name) { alert('Введите имя администратора!'); return; }
-    if (!pin) { alert('Введите пин-код смены!'); return; }
+    if (pin !== SHIFT_PIN) { alert('❌ Неверный пин-код смены!'); return; }
 
     let missed = false;
     const title = (type === 'open') ? '🟢 <b>ОТЧЕТ ОБ ОТКРЫТИИ</b>' : '🔴 <b>ОТЧЕТ О ЗАКРЫТИИ</b>';
@@ -259,10 +260,10 @@
           text: lines.join('\n')
         })
       });
-      alert('✅ Запрос отправлен! Если пин-код верный, отчет уже в Telegram.');
+      alert('✅ Отчет отправлен в Telegram!');
       comEl.value = '';
     } catch (e) {
-      alert('❌ Ошибка: ' + e.message);
+      alert('❌ Ошибка сети.');
     } finally {
       btn.disabled = false;
       btn.textContent = oldTxt;
